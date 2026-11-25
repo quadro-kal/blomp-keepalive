@@ -1,0 +1,40 @@
+# blomp-keepalive
+
+Monthly GitHub Action that logs in to Blomp (blomp.com, free cloud
+storage, 40 GB free) so the free account does not go inactive.
+
+## Why
+
+- Blomp Terms: a free account can be terminated if it hasn't accessed
+  the service for **2 consecutive months**.
+- Blomp forum/support: free users must log in to
+  `https://dashboard.blomp.com` **monthly** to stay active.
+- Current pricing says paid plans need "No Yearly Logins Required" —
+  free still needs regular logins. Monthly satisfies every version.
+
+## How it logs in
+
+Real dashboard login, not a ping: `GET dashboard.blomp.com/` for the
+CSRF token + cookies, then `POST /authorize` with email + password,
+then `GET /dashboard/index` to prove the session stuck. Exit non-zero
+on failure, so a failed run turns red on GitHub.
+
+Blomp's login page is **email + password only** — there is no
+"Sign in with Google" button. The email is the Gmail the Blomp
+account was registered with; the password is the separate Blomp
+password, **not** the Google password.
+
+## Setup (owner does this once, in the repo on GitHub)
+
+1. Create this repo on GitHub, push these files.
+2. Repo → Settings → Secrets and variables → Actions → New repository secret:
+   - `BLOMP_EMAIL` — the email of the Blomp account
+   - `BLOMP_PASSWORD` — the Blomp password (not the Google password)
+3. Actions → "Blomp monthly keep-alive" → Run workflow, to test it
+   immediately. Then it runs automatically on the 1st of each month,
+   03:00 UTC (10:00 WIB).
+
+If a run fails with "still on login page", the Blomp password is wrong,
+the account is deactivated (use Reactivate on dashboard.blomp.com —
+Blomp charges a $5 reactivation fee), or Blomp added a captcha/bot
+check that automation cannot pass — then log in manually that month.
