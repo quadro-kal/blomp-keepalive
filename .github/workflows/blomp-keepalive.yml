@@ -1,0 +1,29 @@
+name: Blomp monthly keep-alive
+
+# Blomp free plan: log in at least monthly or the account can go
+# inactive / be terminated (Terms: 2 months without access; forum:
+# monthly login to dashboard.blomp.com). Runs on the 1st of each
+# month, 03:00 UTC (10:00 WIB), plus manual run any time.
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Log in to Blomp dashboard
+        env:
+          BLOMP_EMAIL: ${{ secrets.BLOMP_EMAIL }}
+          BLOMP_PASSWORD: ${{ secrets.BLOMP_PASSWORD }}
+        run: python scripts/blomp_keepalive.py
