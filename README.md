@@ -32,7 +32,9 @@ password, **not** the Google password.
    - `BLOMP_PASSWORD` — the Blomp password (not the Google password)
 3. Actions → "Blomp monthly keep-alive" → Run workflow, to test it
    immediately. Then it runs automatically on the 1st of each month,
-   03:00 UTC (10:00 WIB).
+   03:00 UTC (10:00 WIB), with a backup run on the 15th at the same
+   time in case GitHub's scheduler misses the 1st (it did on
+   2026-12-01). A failed run opens an alert issue in this repo.
 
 If a run fails with "still on login page", the Blomp password is wrong,
 the account is deactivated (use Reactivate on dashboard.blomp.com —
